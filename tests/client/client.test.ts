@@ -541,6 +541,19 @@ describe("SwipeGamesClient", () => {
       }
     });
 
+    it("parses and verifies a purchase bet request", () => {
+      const body = { type: "purchase", sessionID: "s1", amount: "25.00", txID: "550e8400-e29b-41d4-a716-446655440001", roundID: "660e8400-e29b-41d4-a716-446655440000" };
+      const rawBody = JSON.stringify(body);
+      const sig = createSignature(rawBody, CLIENT_CONFIG.integrationApiKey);
+
+      const result = client.parseAndVerifyBetRequest(rawBody, sig);
+      expect(result.ok).toBe(true);
+      if (result.ok) {
+        expect(result.body.type).toBe("purchase");
+        expect(result.body.amount).toBe("25.00");
+      }
+    });
+
     it("rejects invalid signature", () => {
       const result = client.parseAndVerifyBetRequest('{"test":true}', "bad-sig");
       expect(result.ok).toBe(false);
