@@ -177,6 +177,16 @@ jobs:
         if: steps.versions.outputs.up_to_date == 'false' && steps.check-branch.outputs.exists == 'false'
         run: |
           TARGET="${{ steps.versions.outputs.target }}"
+          # public-api dispatches this workflow right after `npm publish` returns, but npm
+          # processes a publish asynchronously: the version can take a few minutes to become
+          # installable. Wait up to 10 minutes for it, then install.
+          for i in $(seq 1 40); do
+            if [ "$(npm view "@swipegames/public-api@${TARGET}" version --prefer-online 2>/dev/null)" = "$TARGET" ]; then
+              break
+            fi
+            echo "@swipegames/public-api@${TARGET} not available on npm yet (attempt ${i}/40), waiting 15s..."
+            sleep 15
+          done
           npm install "@swipegames/public-api@${TARGET}"
 
       - name: Set SDK version
