@@ -590,6 +590,18 @@ describe("SwipeGamesClient", () => {
         expect(result.body.amount).toBe("50.00");
       }
     });
+
+    it("parses win request with optional bonusID", () => {
+      const body = { type: "regular", sessionID: "s1", amount: "0", txID: "550e8400-e29b-41d4-a716-446655440002", roundID: "660e8400-e29b-41d4-a716-446655440000", bonusID: "chips_500" };
+      const rawBody = JSON.stringify(body);
+      const sig = createSignature(rawBody, CLIENT_CONFIG.integrationApiKey);
+
+      const result = client.parseAndVerifyWinRequest(rawBody, sig);
+      expect(result.ok).toBe(true);
+      if (result.ok) {
+        expect(result.body.bonusID).toBe("chips_500");
+      }
+    });
   });
 
   describe("parseAndVerifyRefundRequest", () => {
